@@ -55,16 +55,28 @@ copyBtn.addEventListener('click', async () => {
   setTimeout(() => { label.textContent = 'Copy email'; }, 1800);
 });
 
-/* Contact form: opens the visitor's email app with the message filled in */
+/* Contact form: sends through /api/contact */
 const form = document.getElementById('contactForm');
 const note = document.getElementById('formNote');
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const d = Object.fromEntries(new FormData(form));
-  const subject = encodeURIComponent(`${d.type} project from ${d.name}`);
-  const body = encodeURIComponent(`${d.message}\n\n${d.name}\n${d.email}`);
-  location.href = `mailto:${form.dataset.to}?subject=${subject}&body=${body}`;
-  note.textContent = 'Your email app should open with the message ready to send.';
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  note.textContent = 'Sending...';
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    if (!res.ok) throw new Error('Request failed');
+    form.reset();
+    note.textContent = 'Thanks! Your message was sent. I will reply soon.';
+  } catch {
+    note.textContent = 'Could not send. Please email me directly.';
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 /* Spotlight and scroll reveal */
