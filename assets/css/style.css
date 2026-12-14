@@ -240,3 +240,20 @@ body::before{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;o
 .footer{border-top-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 
 .button:disabled{opacity:.6;cursor:wait;transform:none}
+
+/* ===== Form status ===== */
+:root{--ok:hsl(145,60%,52%);--err:hsl(5,80%,64%)}
+:root[data-theme="light"]{--ok:hsl(145,65%,30%);--err:hsl(5,70%,45%)}
+
+.form__status{display:flex;gap:.85rem;align-items:flex-start;padding:1rem 1.1rem;border:1px solid;border-radius:1rem;font-size:.9rem;line-height:1.5;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.form__status[hidden]{display:none}
+.form__status i{font-size:1.4rem;line-height:1.2;flex-shrink:0}
+.form__status strong{display:block;font-weight:600;color:var(--title)}
+.form__status p{margin:.15rem 0 0;max-width:none;color:var(--text)}
+.form__status--success{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.form__status--error{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,transparent);background:color-mix(in srgb,var(--err) 10%,transparent)}
+
+/* Button loading state */
+.button.is-loading{pointer-events:none}
+.button.is-loading::before{content:"";width:1em;height:1em;margin-right:.6rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

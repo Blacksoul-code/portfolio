@@ -57,12 +57,26 @@ copyBtn.addEventListener('click', async () => {
 
 /* Contact form: sends through /api/contact */
 const form = document.getElementById('contactForm');
-const note = document.getElementById('formNote');
+const statusBox = document.getElementById('formNote');
+const contactEmail = document.getElementById('copyEmail')?.dataset.email || '';
+
+const showStatus = (type, title, text) => {
+  statusBox.hidden = false;
+  statusBox.className = `form__status form__status--${type}`;
+  statusBox.innerHTML = `<i class="ri-${type === 'success' ? 'checkbox-circle-fill' : 'error-warning-fill'}"></i><div><strong></strong><p></p></div>`;
+  statusBox.querySelector('strong').textContent = title;
+  statusBox.querySelector('p').textContent = text;
+};
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = form.querySelector('button[type="submit"]');
+  const label = btn.textContent;
+  statusBox.hidden = true;
   btn.disabled = true;
-  note.textContent = 'Sending...';
+  btn.classList.add('is-loading');
+  btn.textContent = 'Sending';
+
   try {
     const res = await fetch('/api/contact', {
       method: 'POST',
@@ -71,11 +85,13 @@ form.addEventListener('submit', async (e) => {
     });
     if (!res.ok) throw new Error('Request failed');
     form.reset();
-    note.textContent = 'Thanks! Your message was sent. I will reply soon.';
+    showStatus('success', 'Message sent', 'Thanks for reaching out. I will get back to you soon.');
   } catch {
-    note.textContent = 'Could not send. Please email me directly.';
+    showStatus('error', 'Message not sent', `Something went wrong. Please try again${contactEmail ? `, or email me at ${contactEmail}` : ''}.`);
   } finally {
     btn.disabled = false;
+    btn.classList.remove('is-loading');
+    btn.textContent = label;
   }
 });
 
